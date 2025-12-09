@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  tzaruf:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: tzaruf:latest
+    container_name: tzaruf
+    volumes:
+      - ./data:/data
+      - ./output:/output
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python -m tzaruf.cli --help
+
+  tzaruf-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: tzaruf:latest
+    container_name: tzaruf-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./output:/output
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: uvicorn tzaruf.api.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  data:
+  output:
+
